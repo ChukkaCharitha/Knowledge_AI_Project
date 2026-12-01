@@ -1,13 +1,22 @@
+
 import os
 from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
 
+# Get Groq API key
 api_key = os.getenv("GROQ_API_KEY")
+
+if not api_key:
+    raise ValueError("GROQ_API_KEY is missing from environment variables")
+
+# Initialize Groq client
 client = Groq(api_key=api_key)
 
+
 def get_ai_answer(question: str, context: str, chat_history: list = None) -> str:
+
     # Build conversation history messages
     messages = [
         {
@@ -46,7 +55,7 @@ ANSWER FORMAT GUIDE:
 
     # Add conversation history for context memory
     if chat_history:
-        for msg in chat_history[-6:]:  # Last 6 messages for context
+        for msg in chat_history[-6:]:
             messages.append({
                 "role": msg["role"],
                 "content": msg["content"]
@@ -62,7 +71,7 @@ ANSWER FORMAT GUIDE:
 
 USER QUESTION: {question}
 
-Instructions: 
+Instructions:
 - Understand the true intent of this question
 - Search through ALL the document context above
 - Give a comprehensive, well-structured answer
@@ -70,12 +79,11 @@ Instructions:
 - Be specific and detailed, not vague"""
     })
 
+    # Generate AI response using supported Groq model
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=messages,
-        max_tokens=2048,
-        temperature=0.2,
-        top_p=0.9,
+        max_completion_tokens=2048
     )
 
-    return response.choices[0].message.content
+    return response.choices[0].message.content or ""
